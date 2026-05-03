@@ -1,0 +1,421 @@
+/* =============================================================================
+   명언 카드 — 스타일
+   - 모바일 퍼스트, max-width 카드, 다크 모드는 prefers-color-scheme
+   - 스킵 링크: 비포커스 시 뷰포트 밖(left:-10000px)으로 두어 좌상단 잔상 방지
+   ============================================================================= */
+
+/* 디자인 토큰 — 라이트 모드 기본값 */
+:root {
+  --bg-base: linear-gradient(150deg, #e8e4f3 0%, #d4eef0 50%, #fde8e4 100%);
+  --surface: rgba(255, 255, 255, 0.9);
+  --text: #2b2834;
+  --text-muted: #5c5768;
+  --border: rgba(90, 80, 110, 0.18);
+  --shadow: 0 0.5rem 2rem rgba(60, 50, 90, 0.12);
+  --primary: linear-gradient(135deg, #7b6bb8 0%, #589aa8 100%);
+  --primary-solid: #6a5a98;
+  --focus-ring: #3d2f6e;
+  --error: #b42318;
+  --success-muted: #156d55;
+}
+
+/* 시스템 다크 모드 시 변수 덮어쓰기 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: radial-gradient(circle at 20% 20%, #2a2840 0%, #1e2430 50%, #1a2528 100%);
+    --surface: rgba(38, 40, 50, 0.92);
+    --text: #eceaf2;
+    --text-muted: #b9b5c9;
+    --border: rgba(200, 195, 230, 0.15);
+    --shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45);
+    --primary: linear-gradient(135deg, #8f82c9 0%, #5aafbf 100%);
+    --primary-solid: #a89fd4;
+    --focus-ring: #c4b8ff;
+    --error: #fca5a5;
+    --success-muted: #6ee7c4;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 페이지 전체: 배경 그라데이션 + 기본 타이포 */
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 1rem 1rem 2rem;
+  font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg-base);
+}
+
+/* 키보드 사용자용 “본문 바로가기” — Tab 포커스 시에만 좌상단에 표시 */
+.skip-link {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  z-index: 100;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  left: 0.5rem;
+  top: 0.5rem;
+  width: auto;
+  height: auto;
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  padding: 0.65rem 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 0.375rem;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+/* 스크린리더 전용 제목 등 (시각적으로 숨김, 포커스 가능 요소 아님) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 상단 타이틀 영역 */
+.site-header {
+  max-width: 36rem;
+  margin: 0 auto 1.25rem;
+  text-align: center;
+}
+
+.site-title {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.35rem, 4vw, 1.65rem);
+  font-weight: 700;
+}
+
+.site-tagline {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.main {
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* 메인 카드 — 반응형 패딩, 블러 제거로 입력 시 합성 비용 감소 */
+.card {
+  background: var(--surface);
+  border-radius: 1rem;
+  padding: 1.25rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 480px) {
+  .card {
+    padding: 1.75rem 1.5rem;
+  }
+}
+
+/* 명언 본문·저자 + 페이드 인 애니메이션(.is-visible) */
+.quote-panel {
+  width: 100%;
+  min-height: 7.5rem;
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.quote-panel.is-visible {
+  animation: quoteFadeIn 0.55s ease-out forwards;
+}
+
+@keyframes quoteFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.quote-block {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+#quote {
+  margin: 0;
+  font-size: clamp(1.05rem, 3vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.quote-footer {
+  margin-top: 0.95rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+#author {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* 저자 앞 대시 — CSS로만 삽입 (마크업 중복 방지) */
+#author::before {
+  content: "— ";
+}
+
+/* 다음 명언 / 복사 / 공유 — 좁은 화면은 세로 스택, 넓으면 한 줄 */
+.actions-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1.35rem;
+}
+
+@media (min-width: 520px) {
+  .actions-primary {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .actions-primary .btn {
+    flex: 1 1 calc(33.333% - 0.5rem);
+    min-width: 7rem;
+  }
+}
+
+.hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* 복사·공유 결과 안내 (aria-live와 함께 사용) */
+.status {
+  min-height: 1.35rem;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--success-muted);
+}
+
+.form-error {
+  margin: 0.35rem 0 0;
+  min-height: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--error);
+}
+
+/* 버튼 공통 + 변형(.btn-primary / .btn-secondary / .btn-outline) */
+.btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  padding: 0.72rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn-primary {
+  color: #fff;
+  background: var(--primary);
+  box-shadow: 0 0.2rem 0.85rem rgba(90, 80, 130, 0.35);
+}
+
+.btn-secondary {
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--border);
+}
+
+.btn-outline {
+  color: var(--primary-solid);
+  background: transparent;
+  border: 2px solid var(--primary-solid);
+  border-radius: 0.65rem;
+  width: 100%;
+  margin-top: 0.15rem;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* 내 명언 추가 폼 + 저장 목록 */
+.panel-add,
+.panel-list {
+  margin-top: 1.75rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border);
+}
+
+.panel-title {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--primary-solid);
+  box-shadow: 0 0 0 2px rgba(106, 90, 152, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    box-shadow: 0 0 0 2px rgba(168, 159, 212, 0.35);
+  }
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+/* 사용자 저장 목록이 비었을 때 메시지 */
+.empty-msg {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.empty-msg.is-hidden {
+  display: none;
+}
+
+/* app.js가 채우는 사용자 명언 리스트 */
+.user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.user-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.65rem;
+  align-items: start;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-list li:last-child {
+  border-bottom: none;
+}
+
+.user-quote-body q {
+  font-style: italic;
+}
+
+.user-quote-meta {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.btn-delete {
+  border: none;
+  border-radius: 0.45rem;
+  padding: 0.4rem 0.65rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--error);
+  background: transparent;
+}
+
+.btn-delete:hover {
+  text-decoration: underline;
+}
+
+.btn-delete:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- 명언 카드: 단일 페이지, style.css + app.js -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="랜덤 명언 표시, 나만의 명언 저장, 복사 및 공유">
+  <title>명언 카드 · 랜덤과 나의 한 줄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 키보드 사용자: 첫 Tab 시 본문(#main)으로 이동 -->
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <h1 class="site-title">명언 카드</h1>
+    <p class="site-tagline">난수로 골라 보는 한 줄과, 내가 남긴 문장들</p>
+  </header>
+
+  <main id="main" class="main">
+    <article class="card" aria-labelledby="card-heading">
+      <h2 id="card-heading" class="visually-hidden">오늘의 명언</h2>
+
+      <!-- 현재 표시 중 명언: app.js가 #quote, #author 텍스트 갱신 -->
+      <div class="quote-panel" id="quotePanel" aria-live="polite" aria-atomic="true">
+        <blockquote class="quote-block">
+          <p id="quote"></p>
+        </blockquote>
+        <footer class="quote-footer">
+          <p id="author"></p>
+        </footer>
+      </div>
+
+      <!-- 다음 명언 · 클립보드 · 공유 (app.js 이벤트 바인딩) -->
+      <div class="actions-primary" role="group" aria-label="명언 작업">
+        <button type="button" class="btn btn-primary" id="btnNext">
+          다음 명언
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnCopy" aria-describedby="copyHint">
+          클립보드 복사
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnShare">
+          공유하기
+        </button>
+      </div>
+      <p id="copyHint" class="hint">복사 및 공유 상태는 아래 메시지로 알려 줍니다.</p>
+      <!-- 복사/공유 결과 등 짧은 피드백 -->
+      <div id="statusRegion" class="status" role="status" aria-live="polite"></div>
+
+      <!-- 사용자 명언: localStorage 저장 (키는 app.js STORAGE_KEY) -->
+      <section class="panel-add" aria-labelledby="add-heading">
+        <h2 id="add-heading" class="panel-title">내 명언 추가</h2>
+        <!-- novalidate: 빈 값 검사는 app.js에서 메시지 통일 -->
+        <form id="addForm" novalidate>
+          <div class="field">
+            <label for="newQuoteText">명언 문구</label>
+            <textarea
+              id="newQuoteText"
+              name="text"
+              rows="3"
+              maxlength="600"
+              autocomplete="off"
+              spellcheck="false"
+              aria-required="true"
+              aria-describedby="newQuoteHint addFormError"></textarea>
+            <span id="newQuoteHint" class="hint">공백만 있는 입력은 저장되지 않아요.</span>
+          </div>
+          <div class="field">
+            <label for="newQuoteAuthor">저자</label>
+            <input
+              type="text"
+              id="newQuoteAuthor"
+              name="author"
+              maxlength="120"
+              autocomplete="name"
+              aria-required="true"
+              aria-describedby="addFormError"
+            >
+          </div>
+          <p id="addFormError" class="form-error" role="alert"></p>
+          <button type="submit" class="btn btn-outline">내 목록에 저장</button>
+        </form>
+      </section>
+
+      <!-- 저장된 사용자 명언 목록: app.js가 #userQuoteList 동적 생성 -->
+      <section class="panel-list" aria-labelledby="list-heading">
+        <h2 id="list-heading" class="panel-title">저장한 명언</h2>
+        <p id="emptyListMsg" class="empty-msg">아직 저장한 명언이 없어요.</p>
+        <ul id="userQuoteList" class="user-list" aria-live="polite"></ul>
+      </section>
+    </article>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
